@@ -1,0 +1,165 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" formaction="{{ save }}" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="container-fluid">
+    {% if currency_warning %}
+      <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ currency_warning }}</div>
+    {% endif %}
+
+    <div id="alert" class="toast-container position-fixed top-0 end-0 p-3"></div>
+
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+
+          <fieldset>
+            <legend>{{ text_credentials }}</legend>
+            <p class="text-muted">{{ text_credentials_help }}</p>
+
+            <div class="row mb-3">
+              <label for="input-secret-key" class="col-sm-2 col-form-label">{{ entry_secret_key }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_buxapi_secret_key" value="{{ payment_buxapi_secret_key }}" placeholder="bux_sec_" id="input-secret-key" class="form-control" autocomplete="off"/>
+                <div class="form-text">{{ help_secret_key }}</div>
+                <div id="error-secret-key" class="invalid-feedback"></div>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-webhook-secret" class="col-sm-2 col-form-label">{{ entry_webhook_secret }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_buxapi_webhook_secret" value="{{ payment_buxapi_webhook_secret }}" placeholder="whsec_" id="input-webhook-secret" class="form-control" autocomplete="off"/>
+                <div class="form-text">{{ help_webhook_secret }}</div>
+                <div id="error-webhook-secret" class="invalid-feedback"></div>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_webhook_url }}</label>
+              <div class="col-sm-10">
+                <input type="text" value="{{ webhook_url }}" class="form-control" readonly onclick="this.select();"/>
+                <div class="form-text">{{ text_webhook_help }}</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>{{ text_behaviour }}</legend>
+
+            <div class="row mb-3">
+              <label for="input-accepted" class="col-sm-2 col-form-label">{{ entry_accepted }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_buxapi_accepted" value="{{ payment_buxapi_accepted }}" placeholder="base:usdc, solana:usdc" id="input-accepted" class="form-control"/>
+                <div class="form-text">{{ help_accepted }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-expires-in" class="col-sm-2 col-form-label">{{ entry_expires_in }}</label>
+              <div class="col-sm-10">
+                <input type="number" name="payment_buxapi_expires_in" value="{{ payment_buxapi_expires_in }}" min="60" max="3600" id="input-expires-in" class="form-control"/>
+                <div class="form-text">{{ help_expires_in }}</div>
+                <div id="error-expires-in" class="invalid-feedback"></div>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-pending-status" class="col-sm-2 col-form-label">{{ entry_pending_status }}</label>
+              <div class="col-sm-10">
+                <select name="payment_buxapi_pending_status_id" id="input-pending-status" class="form-select">
+                  {% for order_status in order_statuses %}
+                    <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_buxapi_pending_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-order-status" class="col-sm-2 col-form-label">{{ entry_order_status }}</label>
+              <div class="col-sm-10">
+                <select name="payment_buxapi_order_status_id" id="input-order-status" class="form-select">
+                  {% for order_status in order_statuses %}
+                    <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_buxapi_order_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-expired-status" class="col-sm-2 col-form-label">{{ entry_expired_status }}</label>
+              <div class="col-sm-10">
+                <select name="payment_buxapi_expired_status_id" id="input-expired-status" class="form-select">
+                  {% for order_status in order_statuses %}
+                    <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_buxapi_expired_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-total" class="col-sm-2 col-form-label">{{ entry_total }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_buxapi_total" value="{{ payment_buxapi_total }}" id="input-total" class="form-control"/>
+                <div class="form-text">{{ help_total }}</div>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-geo-zone" class="col-sm-2 col-form-label">{{ entry_geo_zone }}</label>
+              <div class="col-sm-10">
+                <select name="payment_buxapi_geo_zone_id" id="input-geo-zone" class="form-select">
+                  <option value="0">{{ text_all_zones|default('All Zones') }}</option>
+                  {% for geo_zone in geo_zones %}
+                    <option value="{{ geo_zone.geo_zone_id }}"{% if geo_zone.geo_zone_id == payment_buxapi_geo_zone_id %} selected{% endif %}>{{ geo_zone.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+              <div class="col-sm-10">
+                <select name="payment_buxapi_status" id="input-status" class="form-select">
+                  <option value="1"{% if payment_buxapi_status %} selected{% endif %}>{{ text_enabled|default('Enabled') }}</option>
+                  <option value="0"{% if not payment_buxapi_status %} selected{% endif %}>{{ text_disabled|default('Disabled') }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_buxapi_sort_order" value="{{ payment_buxapi_sort_order }}" id="input-sort-order" class="form-control"/>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <label for="input-api-base" class="col-sm-2 col-form-label">{{ entry_api_base }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_buxapi_api_base" value="{{ payment_buxapi_api_base }}" id="input-api-base" class="form-control"/>
+                <div class="form-text">{{ help_api_base }}</div>
+              </div>
+            </div>
+          </fieldset>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

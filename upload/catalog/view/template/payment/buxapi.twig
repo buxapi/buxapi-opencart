@@ -1,0 +1,49 @@
+{#
+  Storefront confirm button.
+
+  The POST returns either { redirect } or { error }. On redirect the customer
+  leaves for the BuxAPI hosted checkout; the OpenCart order already exists by
+  then and is waiting on the webhook.
+#}
+<div class="text-end">
+  <button type="button" id="button-confirm" class="btn btn-primary">{{ button_confirm }}</button>
+</div>
+
+<script type="text/javascript">
+$('#button-confirm').on('click', function () {
+    var button = $(this);
+
+    $.ajax({
+        url: '{{ confirm }}',
+        dataType: 'json',
+        cache: false,
+        beforeSend: function () {
+            button.prop('disabled', true);
+            button.after('<span id="buxapi-loading" class="ms-2">&hellip;</span>');
+        },
+        complete: function () {
+            $('#buxapi-loading').remove();
+        },
+        success: function (json) {
+            if (json['redirect']) {
+                location = json['redirect'];
+                return;
+            }
+
+            button.prop('disabled', false);
+
+            if (json['error']) {
+                $('#alert').prepend(
+                    '<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> '
+                    + json['error']
+                    + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>'
+                );
+            }
+        },
+        error: function (xhr, ajaxOptions, thrownError) {
+            button.prop('disabled', false);
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+</script>
